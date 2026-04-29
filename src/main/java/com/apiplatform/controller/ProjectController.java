@@ -229,8 +229,8 @@ public class ProjectController {
             return Result.error("请选择要删除的项目");
         }
 
-        // 逻辑删除
-        int result = projectMapper.deleteByIds(ids);
+        // 逻辑删除（MyBatis-Plus BaseMapper提供的批量删除方法）
+        int result = projectMapper.deleteBatchIds(ids);
         if (result > 0) {
             log.info("批量删除项目成功, 删除数量: {}", result);
             return Result.success();

@@ -97,7 +97,8 @@ public class TestCaseServiceImpl implements TestCaseService {
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteBatch(List<Long> ids) {
         log.info("批量删除测试用例, ids: {}", ids);
-        int result = testCaseMapper.deleteByIds(ids);
+        // 逻辑删除（MyBatis-Plus BaseMapper提供的批量删除方法）
+        int result = testCaseMapper.deleteBatchIds(ids);
         return result > 0;
     }
 

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.apiplatform.mapper.ApiInfoMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.apiplatform.entity.ApiInfo">
+        <id column="id" property="id" />
+        <result column="project_id" property="projectId" />
+        <result column="group_id" property="groupId" />
+        <result column="api_name" property="apiName" />
+        <result column="api_method" property="apiMethod" />
+        <result column="api_path" property="apiPath" />
+        <result column="description" property="description" />
+        <result column="request_header" property="requestHeader" />
+        <result column="request_params" property="requestParams" />
+        <result column="request_body" property="requestBody" />
+        <result column="response_schema" property="responseSchema" />
+        <result column="response_example" property="responseExample" />
+        <result column="status" property="status" />
+        <result column="version" property="version" />
+        <result column="tags" property="tags" />
+        <result column="create_user_id" property="createUserId" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, project_id, group_id, api_name, api_method, api_path, description,
+        request_header, request_params, request_body, response_schema, response_example,
+        status, version, tags, create_user_id, create_time, update_time, is_deleted
+    </sql>
+
+    <!--
+     * 根据项目ID查询接口列表
+     -->
+    <select id="selectByProjectId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM api_info
+        WHERE project_id = #{projectId}
+          AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!--
+     * 根据分组ID查询接口列表
+     -->
+    <select id="selectByGroupId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM api_info
+        WHERE group_id = #{groupId}
+          AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!--
+     * 根据项目ID和路径查询接口（用于去重）
+     * 注意：需要同时匹配项目ID、请求方法和接口路径
+     -->
+    <select id="selectByProjectIdAndPath" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM api_info
+        WHERE project_id = #{projectId}
+          AND api_method = #{apiMethod}
+          AND api_path = #{apiPath}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!--
+     * 统计项目接口数量
+     -->
+    <select id="countByProjectId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM api_info
+        WHERE project_id = #{projectId}
+          AND is_deleted = 0
+    </select>
+
+    <!--
+     * 按状态统计接口数量（使用GROUP BY分组查询）
+     * 用于替代Controller中的循环查询，提高性能
+     * 
+     * 返回结果格式：
+     * [
+     *   {"status": 1, "statusName": "正常", "count": 100},
+     *   {"status": 2, "statusName": "待开发", "count": 50}
+     * ]
+     -->
+    <select id="countByStatusGroup" resultType="java.util.Map">
+        SELECT 
+            status,
+            CASE status
+                WHEN 0 THEN '禁用'
+                WHEN 1 THEN '正常'
+                WHEN 2 THEN '待开发'
+                WHEN 3 THEN '已废弃'
+                ELSE '未知'
+            END AS statusName,
+            COUNT(*) AS count
+        FROM api_info
+        WHERE is_deleted = 0
+          <if test="projectId != null">
+            AND project_id = #{projectId}
+          </if>
+        GROUP BY status
+        ORDER BY status
+    </select>
+
+</mapper>

@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 接口信息Mapper接口
@@ -37,4 +38,12 @@ public interface ApiInfoMapper extends BaseMapper<ApiInfo> {
      * 统计项目接口数量
      */
     Integer countByProjectId(@Param("projectId") Long projectId);
+
+    /**
+     * 按状态分组统计接口数量（使用GROUP BY，性能优化）
+     * 
+     * @param projectId 项目ID（可选，为null时统计所有）
+     * @return 统计结果列表，包含status, statusName, count
+     */
+    List<Map<String, Object>> countByStatusGroup(@Param("projectId") Long projectId);
 }

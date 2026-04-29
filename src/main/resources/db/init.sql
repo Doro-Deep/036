@@ -306,12 +306,13 @@ CREATE TABLE project_environment (
 -- -----------------------------------------------------
 
 -- 初始化角色
+-- 注意：role_code 不包含 ROLE_ 前缀，会在代码中自动添加
 INSERT INTO sys_role (id, role_name, role_code, description, sort, status) VALUES
-(1, '超级管理员', 'ROLE_SUPER_ADMIN', '拥有系统所有权限', 1, 1),
-(2, '系统管理员', 'ROLE_ADMIN', '拥有系统管理权限', 2, 1),
-(3, '项目管理员', 'ROLE_PROJECT_ADMIN', '拥有项目管理权限', 3, 1),
-(4, '测试工程师', 'ROLE_TEST_ENGINEER', '拥有接口测试权限', 4, 1),
-(5, '普通用户', 'ROLE_USER', '拥有基本查看权限', 5, 1);
+(1, '超级管理员', 'SUPER_ADMIN', '拥有系统所有权限', 1, 1),
+(2, '系统管理员', 'ADMIN', '拥有系统管理权限', 2, 1),
+(3, '项目管理员', 'PROJECT_ADMIN', '拥有项目管理权限', 3, 1),
+(4, '测试工程师', 'TEST_ENGINEER', '拥有接口测试权限', 4, 1),
+(5, '普通用户', 'USER', '拥有基本查看权限', 5, 1);
 
 -- 初始化用户(密码: admin123, 使用BCrypt加密)
 INSERT INTO sys_user (id, username, password, email, phone, nickname, status) VALUES

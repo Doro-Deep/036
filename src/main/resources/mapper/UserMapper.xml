@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.apiplatform.mapper.UserMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.apiplatform.entity.User">
+        <id column="id" property="id" />
+        <result column="username" property="username" />
+        <result column="password" property="password" />
+        <result column="email" property="email" />
+        <result column="phone" property="phone" />
+        <result column="nickname" property="nickname" />
+        <result column="avatar" property="avatar" />
+        <result column="status" property="status" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="last_login_ip" property="lastLoginIp" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, username, password, email, phone, nickname, avatar, status, 
+        last_login_time, last_login_ip, create_time, update_time, is_deleted
+    </sql>
+
+    <!--
+     * 根据用户名查询用户（含角色信息）
+     * 注意：此方法返回的用户不包含角色列表，角色信息需要通过关联查询获取
+     -->
+    <select id="selectUserWithRolesByUsername" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_user
+        WHERE username = #{username}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!--
+     * 查询用户的所有权限编码
+     * 通过用户-角色-权限关联查询
+     * 注意：只查询permission_type=2（按钮权限）和permission_type=3（接口权限）的权限编码
+     -->
+    <select id="selectPermissionsByUserId" resultType="java.lang.String">
+        SELECT DISTINCT p.permission_code
+        FROM sys_permission p
+        INNER JOIN sys_role_permission rp ON p.id = rp.permission_id
+        INNER JOIN sys_user_role ur ON rp.role_id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND p.permission_code IS NOT NULL
+          AND p.permission_code != ''
+          AND p.is_deleted = 0
+        ORDER BY p.permission_code
+    </select>
+
+    <!--
+     * 查询用户的所有角色编码
+     * 通过用户-角色关联查询
+     -->
+    <select id="selectRolesByUserId" resultType="java.lang.String">
+        SELECT r.role_code
+        FROM sys_role r
+        INNER JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND r.is_deleted = 0
+        ORDER BY r.sort
+    </select>
+
+</mapper>

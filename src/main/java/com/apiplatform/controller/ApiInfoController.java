@@ -224,8 +224,8 @@ public class ApiInfoController {
             return Result.error("请选择要删除的接口");
         }
 
-        // 逻辑删除
-        int result = apiInfoMapper.deleteByIds(ids);
+        // 逻辑删除（MyBatis-Plus BaseMapper提供的批量删除方法）
+        int result = apiInfoMapper.deleteBatchIds(ids);
         if (result > 0) {
             log.info("批量删除接口成功, 删除数量: {}", result);
             return Result.success();
@@ -362,34 +362,8 @@ public class ApiInfoController {
     @GetMapping("/stats")
     @PreAuthorize("hasAuthority('api:list:query')")
     public Result<List<Map<String, Object>>> stats(@RequestParam(required = false) Long projectId) {
-        // 简化实现，实际项目中可以使用自定义SQL
-        List<Map<String, Object>> stats = new java.util.ArrayList<>();
-        
-        LambdaQueryWrapper<ApiInfo> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ApiInfo::getIsDeleted, 0);
-        if (projectId != null) {
-            wrapper.eq(ApiInfo::getProjectId, projectId);
-        }
-        
-        // 统计各状态的数量
-        for (int status : new int[]{0, 1, 2, 3}) {
-            LambdaQueryWrapper<ApiInfo> statusWrapper = new LambdaQueryWrapper<>();
-            statusWrapper.eq(ApiInfo::getIsDeleted, 0)
-                        .eq(ApiInfo::getStatus, status);
-            if (projectId != null) {
-                statusWrapper.eq(ApiInfo::getProjectId, projectId);
-            }
-            
-            Long count = apiInfoMapper.selectCount(statusWrapper);
-            if (count > 0) {
-                Map<String, Object> item = new HashMap<>();
-                item.put("status", status);
-                item.put("statusName", getStatusName(status));
-                item.put("count", count);
-                stats.add(item);
-            }
-        }
-        
+        // 使用GROUP BY分组查询，性能优化：一次数据库查询替代循环多次查询
+        List<Map<String, Object>> stats = apiInfoMapper.countByStatusGroup(projectId);
         return Result.success(stats);
     }
 
